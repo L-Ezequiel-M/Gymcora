@@ -1,10 +1,20 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { AppButton, Card, ConfirmDiscardAction, Page, PageHeading, PageTop, Pill, SectionTitle } from '@/components/design';
 import { useFitness } from '@/state/fitness-context';
 import { formatDate } from '@/utils/dates';
 import { usePalette } from '@/hooks/use-palette';
 import { formatWeight } from '@/utils/units';
+
+// Incrementá este identificador y actualizá la lista al preparar cada novedad publicada.
+const CHANGELOG_ID = '1.0.0-ui-adjustments-2026-12-09';
+const CHANGELOG_KEY = 'gymcora:changelog:last-seen';
+const CHANGELOG_ITEMS = [
+  'Ajustes visuales y reorganización de algunas secciones.',
+  'Textos más claros y mejor legibilidad en rutinas e historial.',
+];
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -13,10 +23,24 @@ export default function HomeScreen() {
   const { history, metrics, activeWorkout, discardWorkout, weightUnit } = useFitness();
   const wide = Platform.OS === 'web' && width >= 850;
   const latest = metrics[metrics.length - 1];
+  const [showChangelog, setShowChangelog] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem(CHANGELOG_KEY).then((seenId) => {
+      if (mounted && seenId !== CHANGELOG_ID) setShowChangelog(true);
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+
+  const dismissChangelog = () => {
+    setShowChangelog(false);
+    void AsyncStorage.setItem(CHANGELOG_KEY, CHANGELOG_ID).catch(() => {});
+  };
 
   return (
     <Page>
-      <PageTop />
+      <PageTop action={<Pressable accessibilityRole="button" accessibilityLabel="Abrir opciones" onPress={() => router.push('/opciones' as never)} style={({ pressed }) => [styles.optionsButton, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.75 : 1 }]}><Text style={{ color: colors.blue, fontSize: 23, lineHeight: 26 }}>⚙</Text></Pressable>} />
       <PageHeading eyebrow="Tu espacio de entrenamiento" title="¿Qué vas a hacer hoy?" subtitle="Registrá tus sesiones y seguí tu progreso en un solo lugar." />
       <View style={[styles.mainGrid, wide && styles.wideGrid]}>
         <View style={styles.primaryColumn}>
@@ -41,7 +65,7 @@ export default function HomeScreen() {
           </Card>
 
           <View>
-            <SectionTitle title="Accesos rápidos" action={<Pressable accessibilityRole="button" accessibilityLabel="Abrir opciones" onPress={() => router.push('/opciones' as never)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ color: colors.blue, fontWeight: '700' }}>⚙ Opciones</Text></Pressable>} />
+            <SectionTitle title="Accesos rápidos" />
             <View style={styles.quickGrid}>
               <Pressable
                 accessibilityRole="button"
@@ -53,7 +77,7 @@ export default function HomeScreen() {
                   <Text style={{ color: colors.blue, fontSize: 18, fontWeight: '700' }}>→</Text>
                 </View>
                 <Text style={[styles.quickTitle, { color: colors.text }]}>Registrar medida</Text>
-                <Text style={[styles.quickBody, { color: colors.muted }]}>Peso corporal y grasa</Text>
+                <Text style={[styles.quickBody, { color: colors.muted }]}>Peso corporal y % de grasa</Text>
                 <Text style={[styles.quickAction, { color: colors.blue }]}>Abrir registro</Text>
               </Pressable>
               <Pressable
@@ -66,7 +90,7 @@ export default function HomeScreen() {
                   <Text style={{ color: colors.green, fontSize: 18, fontWeight: '700' }}>→</Text>
                 </View>
                 <Text style={[styles.quickTitle, { color: colors.text }]}>Ver progreso</Text>
-                <Text style={[styles.quickBody, { color: colors.muted }]}>Fuerza y medidas</Text>
+                <Text style={[styles.quickBody, { color: colors.muted }]}>Fuerza</Text>
                 <Text style={[styles.quickAction, { color: colors.green }]}>Abrir gráficos</Text>
               </Pressable>
             </View>
@@ -101,12 +125,31 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
+      <Pressable accessibilityRole="button" onPress={() => setShowChangelog(true)} style={styles.newsLink}><Text style={{ color: colors.blue, fontWeight: '600' }}>Novedades</Text></Pressable>
+      <Modal visible={showChangelog} transparent animationType="fade" onRequestClose={dismissChangelog}>
+        <View style={styles.modalBackdrop}>
+          <Card style={[styles.newsCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <Text style={[styles.newsTitle, { color: colors.text }]}>Novedades de Gymcora</Text>
+            <Text style={[styles.body, { color: colors.muted }]}>En esta actualización:</Text>
+            <View style={{ gap: 10 }}>
+              {CHANGELOG_ITEMS.map((item) => <Text key={item} style={[styles.newsItem, { color: colors.text }]}>•  {item}</Text>)}
+            </View>
+            <AppButton onPress={dismissChangelog}>Entendido</AppButton>
+          </Card>
+        </View>
+      </Modal>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
   mainGrid: { gap: 24 },
+  optionsButton: { width: 48, height: 48, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  newsLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.48)' },
+  newsCard: { width: '100%', maxWidth: 460 },
+  newsTitle: { fontSize: 21, fontWeight: '700' },
+  newsItem: { fontSize: 14, lineHeight: 21 },
   wideGrid: { flexDirection: 'row', alignItems: 'flex-start' },
   primaryColumn: { flex: 1.05, gap: 24 },
   secondaryColumn: { flex: 0.95, gap: 24 },

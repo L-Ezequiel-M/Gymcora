@@ -40,6 +40,9 @@ export default function WorkoutScreen() {
   const selectedIndex = activeWorkout?.exercises.findIndex((exercise) => exercise.exerciseId === selectedExerciseId) ?? -1;
   const selected = selectedIndex >= 0 ? activeWorkout?.exercises[selectedIndex] : undefined;
   const includedIds = activeWorkout?.exercises.map((exercise) => exercise.exerciseId) ?? [];
+  const categoryNote = activeWorkout?.categoryId
+    ? categories.find((category) => category.id === activeWorkout.categoryId)?.notes?.trim()
+    : '';
   const allowDateEdit = Boolean(editingSessionId || previousMode);
 
   useEffect(() => {
@@ -187,6 +190,7 @@ export default function WorkoutScreen() {
           <Card style={{ gap: 8 }}>
             <View style={styles.spaceBetween}><Text style={[styles.cardTitle, { color: colors.text }]}>{editingSessionId ? 'Sesión editada' : 'Esta sesión'}</Text><Pill>{activeWorkout.exercises.length} ejercicios</Pill></View>
             <Text style={[styles.helper, { color: colors.muted }]}>{editingSessionId ? 'Los cambios actualizarán este registro.' : 'Ordená o quitá ejercicios solo para hoy.'}</Text>
+            {categoryNote ? <View style={{ padding: 10, borderRadius: 12, backgroundColor: colors.surfaceSoft, gap: 3 }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>NOTA GENERAL DEL BLOQUE</Text><Text style={[styles.helper, { color: colors.text }]}>{categoryNote}</Text></View> : null}
             {activeWorkout.exercises.map((exercise) => <View key={exercise.id} style={[styles.sessionListItem, { borderBottomColor: colors.line }]}>
               <Pressable onPress={() => chooseExercise(exercise.exerciseId)} style={{ flex: 1 }}><Text style={[styles.exerciseName, { color: selectedExerciseId === exercise.exerciseId ? colors.blue : colors.text }]}>{exercise.name}</Text></Pressable>
               <IconButton label="Mover ejercicio arriba" symbol="↑" onPress={() => moveWorkoutExercise(exercise.exerciseId, -1)} />

@@ -61,7 +61,7 @@ export function AppTabBar({ state, navigateToTab }: TabBarProps) {
               styles.item,
               desktop
                 ? { minHeight: 48, flexDirection: 'row', justifyContent: 'flex-start', gap: 12, paddingHorizontal: 12, marginVertical: 3 }
-                : { minWidth: 58, flexDirection: 'column', gap: 2, paddingHorizontal: 8 },
+                : { minWidth: 58, flexDirection: 'column', gap: 2, paddingHorizontal: 8, paddingVertical: 2 },
               selected && { backgroundColor: colors.blueSoft },
               pressed && { opacity: 0.75 },
             ]}>

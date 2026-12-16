@@ -49,7 +49,7 @@ type FitnessState = {
   setWeightUnit: (value: 'kg' | 'lb') => void;
   setWeightIncrement: (value: number) => void;
   setRepsIncrement: (value: number) => void;
-  createCategory: (name: string) => void;
+  createCategory: (name: string) => string | null;
   renameCategory: (categoryId: string, name: string) => void;
   deleteCategory: (categoryId: string) => void;
   updateCategoryNotes: (categoryId: string, notes: string) => void;
@@ -187,8 +187,10 @@ export function FitnessProvider({ children }: { children: ReactNode }) {
 
   const createCategory = (name: string) => {
     const clean = name.trim();
-    if (!clean) return;
-    setCategories((current) => [...current, { id: makeId('category'), name: clean, exerciseIds: [], source: 'user' }]);
+    if (!clean) return null;
+    const id = makeId('category');
+    setCategories((current) => [...current, { id, name: clean, exerciseIds: [], source: 'user' }]);
+    return id;
   };
 
   const renameCategory = (categoryId: string, name: string) => {

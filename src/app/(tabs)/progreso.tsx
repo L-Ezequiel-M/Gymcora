@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Card, LabeledInput, Page, PageHeading, PageTop, Pill, SectionTitle } from '@/components/design';
+import { AppButton, Card, LabeledInput, Page, PageHeading, PageTop, Pill, SectionTitle } from '@/components/design';
 import { TrendChart } from '@/components/trend-chart';
 import { useFitness } from '@/state/fitness-context';
 import { usePalette } from '@/hooks/use-palette';
@@ -61,6 +61,7 @@ export default function ProgressScreen() {
       <Card style={styles.chartCard}>
         <View style={{ gap: 5 }}><Text style={[styles.cardTitle, { color: colors.text }]}>Progreso de fuerza</Text><Text style={[styles.subtitle, { color: colors.muted }]}>Buscá un ejercicio con series registradas para ver su mejor serie en cada sesión.</Text></View>
         <LabeledInput label="Buscar ejercicio" value={query} onChangeText={setQuery} placeholder="Escribí para buscar" />
+        {selectedExerciseIds.length ? <AppButton variant="secondary" style={{ alignSelf: 'flex-start' }} onPress={() => setSelectedExerciseIds([])}>Limpiar filtros</AppButton> : null}
         {selectedExerciseIds.length ? <View style={styles.tags}>{selectedExerciseIds.map((id, index) => {
           const graph = strengthData.graphs.find((item) => item.id === id);
           if (!graph) return null;

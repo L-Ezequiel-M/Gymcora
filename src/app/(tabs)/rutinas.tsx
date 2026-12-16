@@ -39,7 +39,12 @@ export default function RoutinesScreen() {
   };
   const addCategory = () => {
     if (!newCategory.trim()) return;
-    createCategory(newCategory);
+    const clean = newCategory.trim();
+    const categoryId = createCategory(clean);
+    if (!categoryId) return;
+    setSelectedId(categoryId);
+    setCategoryName(clean);
+    setConfirmDeleteCategory(false);
     setNewCategory('');
   };
   const addToCategory = (exerciseId: string) => {
@@ -66,7 +71,7 @@ export default function RoutinesScreen() {
       <View style={[styles.columns, wide && styles.wideColumns]}>
         <View style={[styles.leftColumn, wide && { maxWidth: 390 }]}>
           <SectionTitle title="Mis bloques" />
-          <View style={styles.categoryList}>
+          <View style={[styles.categoryList, { backgroundColor: colors.surfaceSoft }]}>
             {categories.map((category) => {
               const active = selected?.id === category.id;
               return <View key={category.id} style={[styles.categoryChip, { borderColor: active ? colors.blue : colors.line, backgroundColor: active ? colors.blueSoft : colors.surface }]}>
@@ -82,7 +87,7 @@ export default function RoutinesScreen() {
             <LabeledInput label="Nombre libre" value={newCategory} onChangeText={setNewCategory} placeholder="Ej. Pecho" />
             <AppButton variant="secondary" disabled={!newCategory.trim()} onPress={addCategory}>＋ Crear bloque</AppButton>
           </Card>
-          {selected ? <Card style={{ gap: 10 }}>
+          {selected ? <Card style={{ gap: 10, backgroundColor: colors.surfaceSoft }}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>Editar {selected.name}</Text>
             <LabeledInput label="Nombre del bloque" value={categoryName || selected.name} onChangeText={setCategoryName} />
             <AppButton variant="secondary" disabled={!categoryName.trim()} onPress={() => { renameCategory(selected.id, categoryName); setCategoryName(categoryName.trim()); }}>Guardar nombre</AppButton>
@@ -103,7 +108,7 @@ export default function RoutinesScreen() {
                 {editingExerciseId === exercise.id ? <View style={{ flex: 1, gap: 7 }}>
                   <LabeledInput label="Nombre del ejercicio" value={exerciseDraft} onChangeText={setExerciseDraft} />
                   <View style={styles.row}><AppButton variant="quiet" disabled={!exerciseDraft.trim()} onPress={() => { renameExercise(exercise.id, exerciseDraft); setEditingExerciseId(null); }}>Guardar</AppButton><AppButton variant="quiet" onPress={() => setEditingExerciseId(null)}>Cancelar</AppButton></View>
-                </View> : <View style={{ flex: 1, justifyContent: 'center', minHeight: 48 }}><Text style={[styles.exerciseName, { color: colors.text }]}>{exercise.name}</Text><Text style={[styles.helper, { color: inCategory ? colors.muted : colors.blue }]}>{inCategory ? 'Ya está en este bloque' : selected ? `Agregar a ${selected.name}` : 'Creá un bloque para agregarlo a una rutina'}</Text></View>}
+                </View> : <View style={{ flex: 1, justifyContent: 'center', minHeight: 48 }}><Text style={[styles.libraryExerciseName, { color: colors.text }]}>{exercise.name}</Text><Text style={[styles.helper, { color: inCategory ? colors.muted : colors.blue }]}>{inCategory ? 'Ya está en este bloque' : selected ? `Agregar a ${selected.name}` : 'Creá un bloque para agregarlo a una rutina'}</Text></View>}
                 <IconButton label={`Editar ${exercise.name}`} symbol="✎" onPress={() => { setEditingExerciseId(exercise.id); setExerciseDraft(exercise.name); }} />
                 <IconButton label={`Eliminar ${exercise.name}`} symbol="×" tone="danger" onPress={() => confirmDeleteExercise(exercise)} />
                 {selected && !inCategory && editingExerciseId !== exercise.id ? <AppButton variant="secondary" onPress={() => addToCategory(exercise.id)}>Agregar</AppButton> : null}
@@ -120,7 +125,7 @@ export default function RoutinesScreen() {
 
         <View style={styles.rightColumn}>
           <View style={styles.between}><SectionTitle title={selected ? `Ejercicios de ${selected.name}` : 'Ejercicios de la rutina'} />{selected ? <Pill>{selectedExercises.length}</Pill> : null}</View>
-          {!selected ? <Card><Text style={[styles.empty, { color: colors.muted }]}>Creá un bloque para configurar sus ejercicios y objetivos.</Text></Card> : !selectedExercises.length ? <Card><Text style={[styles.empty, { color: colors.muted }]}>Agregá ejercicios desde la biblioteca de la izquierda.</Text></Card> : <Card style={{ gap: 0 }}>
+          {!selected ? <Card style={{ backgroundColor: colors.surfaceSoft }}><Text style={[styles.empty, { color: colors.muted }]}>Creá un bloque para configurar sus ejercicios y objetivos.</Text></Card> : !selectedExercises.length ? <Card style={{ backgroundColor: colors.surfaceSoft }}><Text style={[styles.empty, { color: colors.muted }]}>Agregá ejercicios desde la biblioteca de la izquierda.</Text></Card> : <Card style={{ gap: 0, backgroundColor: colors.surfaceSoft }}>
             {selectedExercises.map((exercise, index) => {
               const goal = selected.exerciseGoals?.[exercise.id] ?? { sets: '', reps: '', notes: '' };
               const goalLabel = goal.sets && goal.reps ? `${goal.sets}x${goal.reps}`.toLowerCase() : goal.sets || goal.reps ? `${goal.sets}${goal.sets && goal.reps ? 'x' : ''}${goal.reps}`.toLowerCase() : 'Sin objetivo';
@@ -148,5 +153,5 @@ export default function RoutinesScreen() {
 }
 
 const styles = StyleSheet.create({
-  columns: { gap: 22 }, wideColumns: { flexDirection: 'row', alignItems: 'flex-start' }, leftColumn: { gap: 14 }, rightColumn: { flex: 1, gap: 14, minWidth: 0 }, categoryList: { gap: 7 }, categoryChip: { minHeight: 48, paddingHorizontal: 7, borderWidth: 1, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 3 }, cardTitle: { fontWeight: '700', fontSize: 15 }, confirm: { borderRadius: 14, padding: 12, gap: 10 }, row: { flexDirection: 'row', alignItems: 'center', gap: 7 }, between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, libraryRow: { minHeight: 58, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 7, borderBottomWidth: 1 }, helper: { fontSize: 12, lineHeight: 17 }, empty: { paddingVertical: 12, fontSize: 13, textAlign: 'center', lineHeight: 20 }, pager: { paddingTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }, exerciseName: { flex: 1, fontSize: 14, fontWeight: '600' }, goalBlock: { paddingVertical: 14, gap: 9, borderBottomWidth: 1 }, goalInputs: { flexDirection: 'row', gap: 10 }, order: { width: 24, fontSize: 12, fontWeight: '600' }, goalPreview: { fontSize: 12, fontWeight: '700', marginTop: 3 }, footerNote: { fontSize: 12, lineHeight: 18 },
+  columns: { gap: 22 }, wideColumns: { flexDirection: 'row', alignItems: 'flex-start' }, leftColumn: { gap: 14 }, rightColumn: { flex: 1, gap: 14, minWidth: 0 }, categoryList: { gap: 7, padding: 8, borderRadius: 16 }, categoryChip: { minHeight: 48, paddingHorizontal: 7, borderWidth: 1, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 3 }, cardTitle: { fontWeight: '700', fontSize: 15 }, confirm: { borderRadius: 14, padding: 12, gap: 10 }, row: { flexDirection: 'row', alignItems: 'center', gap: 7 }, between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, libraryRow: { minHeight: 58, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 7, borderBottomWidth: 1 }, helper: { fontSize: 12, lineHeight: 17 }, empty: { paddingVertical: 12, fontSize: 13, textAlign: 'center', lineHeight: 20 }, pager: { paddingTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }, exerciseName: { flex: 1, fontSize: 14, fontWeight: '600' }, libraryExerciseName: { flex: 1, minWidth: 0, fontSize: 15, fontWeight: '600' }, goalBlock: { paddingVertical: 14, gap: 9, borderBottomWidth: 1 }, goalInputs: { flexDirection: 'row', gap: 10 }, order: { width: 24, fontSize: 12, fontWeight: '600' }, goalPreview: { fontSize: 12, fontWeight: '700', marginTop: 3 }, footerNote: { fontSize: 12, lineHeight: 18 },
 });

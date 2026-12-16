@@ -33,7 +33,7 @@ export function Page({ children, insetWebNav = true, scrollRef }: { children: Re
             paddingLeft: desktop && insetWebNav ? 252 : 20,
             paddingRight: desktop ? 36 : 20,
             paddingTop: desktop ? 32 : Math.max(18, insets.top + 8),
-            paddingBottom: Math.max(112, insets.bottom + 74),
+            paddingBottom: Math.max(112, insets.bottom + 80),
           },
         ]}
         automaticallyAdjustKeyboardInsets
@@ -45,7 +45,7 @@ export function Page({ children, insetWebNav = true, scrollRef }: { children: Re
   );
 }
 
-export function PageTop({ compact }: { compact?: boolean }) {
+export function PageTop({ compact, action }: { compact?: boolean; action?: ReactNode }) {
   const colors = usePalette();
   const { saveError } = useFitness();
   const { width } = useWindowDimensions();
@@ -54,6 +54,7 @@ export function PageTop({ compact }: { compact?: boolean }) {
     <View style={[styles.pageTop, compact && { marginBottom: 14 }]}>
       {desktop ? <View /> : <Text style={[styles.brand, { color: colors.text }]}>Gymcora</Text>}
       {saveError ? <Text style={[styles.saveError, { color: colors.red }]}>{saveError}</Text> : null}
+      {action}
     </View>
   );
 }

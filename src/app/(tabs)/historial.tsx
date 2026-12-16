@@ -101,9 +101,9 @@ const styles = StyleSheet.create({
   detail: { fontSize: 12 },
   cell: { fontSize: 13 },
   details: { margin: 8, marginTop: 0, borderRadius: 13, padding: 12, gap: 9 },
-  detailRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
+  detailRow: { flexDirection: 'column', alignItems: 'stretch', gap: 5 },
   detailName: { fontSize: 13, fontWeight: '600' },
-  detailSets: { fontSize: 12, flexShrink: 1 },
+  detailSets: { width: '100%', fontSize: 12 },
   footnote: { fontSize: 12, lineHeight: 17, marginTop: 10 },
 });
 
