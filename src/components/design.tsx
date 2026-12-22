@@ -10,6 +10,7 @@ import {
   View,
   useWindowDimensions,
   type TextInputProps,
+  type StyleProp,
   type ViewStyle,
   type ScrollViewInstance,
 } from 'react-native';
@@ -88,7 +89,7 @@ export function SectionTitle({ title, action }: { title: string; action?: ReactN
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const colors = usePalette();
   return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }, style]}>{children}</View>;
 }
@@ -105,7 +106,7 @@ export function AppButton({
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'quiet' | 'danger';
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }) {
   const colors = usePalette();
@@ -249,6 +250,16 @@ export function ConfirmDiscardAction({ onDiscard, editing = false }: { onDiscard
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const title = editing ? 'Descartar cambios de edición' : 'Descartar sesión';
   if (step === 0) return <AppButton variant="quiet" onPress={() => setStep(1)}>{title}</AppButton>;
+  if (!editing) return (
+    <Card style={{ gap: 9, borderColor: colors.red }}>
+      <Text style={{ color: colors.text, fontWeight: '700' }}>¿Descartar la sesión en curso?</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>Se eliminarán esta sesión y sus datos sin finalizar. No se puede deshacer. Tus entrenamientos guardados y rutinas no se modificarán.</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <AppButton variant="secondary" onPress={() => setStep(0)}>Cancelar</AppButton>
+        <AppButton variant="danger" onPress={onDiscard}>Descartar sesión</AppButton>
+      </View>
+    </Card>
+  );
   return (
     <Card style={{ gap: 9, borderColor: colors.red }}>
       <Text style={{ color: colors.text, fontWeight: '700' }}>{step === 1 ? '¿Querés continuar?' : 'Esta acción no se puede deshacer.'}</Text>

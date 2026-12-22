@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View, useColorScheme } from 'react-native';
 import { AppButton, Card, LabeledInput, Page, PageHeading, PageTop, Pill, SectionTitle } from '@/components/design';
 import { useFitness } from '@/state/fitness-context';
 import { usePalette } from '@/hooks/use-palette';
@@ -23,7 +23,7 @@ export default function OptionsScreen() {
   const router = useRouter();
   const colors = usePalette();
   const systemScheme = useColorScheme();
-  const { themePreference, setThemePreference, colorPalette, setColorPalette, weightUnit, setWeightUnit, weightIncrement, repsIncrement, setWeightIncrement, setRepsIncrement, preferenceSaveError } = useFitness();
+  const { themePreference, setThemePreference, colorPalette, setColorPalette, weightUnit, setWeightUnit, weightIncrement, repsIncrement, showRestTimer, setShowRestTimer, setWeightIncrement, setRepsIncrement, preferenceSaveError } = useFitness();
   const swatchPalette = palette[themePreference === 'system' ? systemScheme === 'dark' ? 'dark' : 'light' : themePreference];
   const [weightDraft, setWeightDraft] = useState(String(weightIncrement));
   const [repsDraft, setRepsDraft] = useState(String(repsIncrement));
@@ -43,6 +43,21 @@ export default function OptionsScreen() {
     <Page>
       <PageTop />
       <PageHeading eyebrow="Preferencias" title="Opciones" subtitle="Personalizá cómo se ve y cómo registrás los pesos y repeticiones." />
+      <Card>
+        <View style={styles.preferenceRow}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={[styles.choiceTitle, { color: colors.text }]}>Cronómetro durante el entrenamiento</Text>
+            <Text style={[styles.helper, { color: colors.muted }]}>Mostrar controles de descanso mientras registrás una sesión.</Text>
+          </View>
+          <Switch
+            accessibilityLabel="Cronómetro durante el entrenamiento"
+            value={showRestTimer}
+            onValueChange={setShowRestTimer}
+            trackColor={{ false: colors.line, true: colors.primary }}
+            thumbColor={colors.surface}
+          />
+        </View>
+      </Card>
       <Card>
         <SectionTitle title="Tema" />
         <View style={styles.choiceList}>
@@ -91,4 +106,4 @@ export default function OptionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ choiceList: { gap: 8 }, choice: { minHeight: 64, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }, choiceTitle: { fontSize: 15, fontWeight: '700' }, helper: { fontSize: 13, lineHeight: 18 }, swatches: { flexDirection: 'row', gap: 4 }, swatch: { width: 13, height: 13, borderRadius: 7 }, inputs: { flexDirection: 'row', gap: 12 }, unitRow: { flexDirection: 'row', gap: 8 }, error: { fontSize: 12, lineHeight: 17 } });
+const styles = StyleSheet.create({ preferenceRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12 }, choiceList: { gap: 8 }, choice: { minHeight: 64, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }, choiceTitle: { fontSize: 15, fontWeight: '700' }, helper: { fontSize: 13, lineHeight: 18 }, swatches: { flexDirection: 'row', gap: 4 }, swatch: { width: 13, height: 13, borderRadius: 7 }, inputs: { flexDirection: 'row', gap: 12 }, unitRow: { flexDirection: 'row', gap: 8 }, error: { fontSize: 12, lineHeight: 17 } });

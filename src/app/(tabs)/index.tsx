@@ -1,19 +1,39 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { AppButton, Card, ConfirmDiscardAction, Page, PageHeading, PageTop, Pill, SectionTitle } from '@/components/design';
 import { useFitness } from '@/state/fitness-context';
 import { formatDate } from '@/utils/dates';
 import { usePalette } from '@/hooks/use-palette';
 import { formatWeight } from '@/utils/units';
 
-// Incrementá este identificador y actualizá la lista al preparar cada novedad publicada.
-const CHANGELOG_ID = '1.0.0-ui-adjustments-2026-12-09';
+// Incrementá este identificador y agregá un aviso cada vez que se implemente una actualización.
+const CHANGELOG_ID = '1.0.0-update-history-2026-12-17';
 const CHANGELOG_KEY = 'gymcora:changelog:last-seen';
-const CHANGELOG_ITEMS = [
-  'Ajustes visuales y reorganización de algunas secciones.',
-  'Textos más claros y mejor legibilidad en rutinas e historial.',
+const CHANGELOG_VERSIONS = [
+  {
+    version: '1.0.0',
+    updates: [
+      {
+        date: '17 de diciembre de 2026',
+        title: 'Cronómetro e historial de actualizaciones',
+        items: [
+          'Cronómetro opcional durante el entrenamiento, con pausa, reanudación y tiempo correcto al volver de segundo plano.',
+          'Ahora se puede borrar un entrenamiento finalizado con confirmación y descartar una sesión en curso con una sola confirmación.',
+          'Novedades ahora reúne los avisos anteriores en una lista agrupada por versión.',
+        ],
+      },
+      {
+        date: '9 de diciembre de 2026',
+        title: 'Ajustes de interfaz',
+        items: [
+          'Ajustes visuales y reorganización de algunas secciones.',
+          'Textos más claros y mejor legibilidad en rutinas e historial.',
+        ],
+      },
+    ],
+  },
 ];
 
 export default function HomeScreen() {
@@ -130,10 +150,22 @@ export default function HomeScreen() {
         <View style={styles.modalBackdrop}>
           <Card style={[styles.newsCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
             <Text style={[styles.newsTitle, { color: colors.text }]}>Novedades de Gymcora</Text>
-            <Text style={[styles.body, { color: colors.muted }]}>En esta actualización:</Text>
-            <View style={{ gap: 10 }}>
-              {CHANGELOG_ITEMS.map((item) => <Text key={item} style={[styles.newsItem, { color: colors.text }]}>•  {item}</Text>)}
-            </View>
+            <ScrollView style={styles.newsScroll} contentContainerStyle={{ gap: 18 }}>
+              {CHANGELOG_VERSIONS.map((release) => (
+                <View key={release.version} style={{ gap: 12 }}>
+                  <Text style={[styles.versionTitle, { color: colors.blue }]}>Versión {release.version}</Text>
+                  {release.updates.map((update) => (
+                    <View key={`${release.version}-${update.date}`} style={[styles.updateGroup, { borderTopColor: colors.line }]}>
+                      <Text style={[styles.updateTitle, { color: colors.text }]}>{update.title}</Text>
+                      <Text style={[styles.updateDate, { color: colors.muted }]}>{update.date}</Text>
+                      <View style={{ gap: 8, marginTop: 8 }}>
+                        {update.items.map((item) => <Text key={item} style={[styles.newsItem, { color: colors.text }]}>•  {item}</Text>)}
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </ScrollView>
             <AppButton onPress={dismissChangelog}>Entendido</AppButton>
           </Card>
         </View>
@@ -147,8 +179,13 @@ const styles = StyleSheet.create({
   optionsButton: { width: 48, height: 48, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   newsLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.48)' },
-  newsCard: { width: '100%', maxWidth: 460 },
+  newsCard: { width: '100%', maxWidth: 460, maxHeight: '85%' },
+  newsScroll: { flexShrink: 1 },
   newsTitle: { fontSize: 21, fontWeight: '700' },
+  versionTitle: { fontSize: 16, fontWeight: '700' },
+  updateGroup: { borderTopWidth: 1, paddingTop: 12 },
+  updateTitle: { fontSize: 14, fontWeight: '700' },
+  updateDate: { fontSize: 12, marginTop: 3 },
   newsItem: { fontSize: 14, lineHeight: 21 },
   wideGrid: { flexDirection: 'row', alignItems: 'flex-start' },
   primaryColumn: { flex: 1.05, gap: 24 },

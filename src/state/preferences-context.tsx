@@ -4,10 +4,10 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type WeightUnit = 'kg' | 'lb';
 export type ColorPaletteName = 'ocean' | 'violet' | 'green' | 'orange' | 'turquoise';
-export type AppPreferences = { theme: ThemePreference; colorPalette: ColorPaletteName; weightUnit: WeightUnit; weightIncrement: number; repsIncrement: number };
-type PreferencesContextType = AppPreferences & { ready: boolean; saveError: string | null; setTheme: (value: ThemePreference) => void; setColorPalette: (value: ColorPaletteName) => void; setWeightUnit: (value: WeightUnit) => void; setWeightIncrement: (value: number) => void; setRepsIncrement: (value: number) => void };
+export type AppPreferences = { theme: ThemePreference; colorPalette: ColorPaletteName; weightUnit: WeightUnit; weightIncrement: number; repsIncrement: number; showRestTimer: boolean };
+type PreferencesContextType = AppPreferences & { ready: boolean; saveError: string | null; setTheme: (value: ThemePreference) => void; setColorPalette: (value: ColorPaletteName) => void; setWeightUnit: (value: WeightUnit) => void; setWeightIncrement: (value: number) => void; setRepsIncrement: (value: number) => void; setShowRestTimer: (value: boolean) => void };
 const KEY = 'entrena.preferences.v1';
-const defaults: AppPreferences = { theme: 'system', colorPalette: 'ocean', weightUnit: 'kg', weightIncrement: 2.5, repsIncrement: 1 };
+const defaults: AppPreferences = { theme: 'system', colorPalette: 'ocean', weightUnit: 'kg', weightIncrement: 2.5, repsIncrement: 1, showRestTimer: true };
 const PreferencesContext = createContext<PreferencesContextType | null>(null);
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
@@ -27,6 +27,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           weightUnit: saved.weightUnit === 'lb' ? 'lb' : 'kg',
           weightIncrement: Number.isFinite(saved.weightIncrement) && (saved.weightIncrement ?? 0) > 0 ? saved.weightIncrement! : 2.5,
           repsIncrement: Number.isFinite(saved.repsIncrement) && (saved.repsIncrement ?? 0) > 0 ? saved.repsIncrement! : 1,
+          showRestTimer: typeof saved.showRestTimer === 'boolean' ? saved.showRestTimer : true,
         });
       }
       setCanPersist(true);
@@ -53,6 +54,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setWeightUnit: (weightUnit) => setPreferences((current) => ({ ...current, weightUnit })),
     setWeightIncrement: (weightIncrement) => setPreferences((current) => ({ ...current, weightIncrement })),
     setRepsIncrement: (repsIncrement) => setPreferences((current) => ({ ...current, repsIncrement })),
+    setShowRestTimer: (showRestTimer) => setPreferences((current) => ({ ...current, showRestTimer })),
   };
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }

@@ -44,11 +44,13 @@ type FitnessState = {
   weightUnit: 'kg' | 'lb';
   weightIncrement: number;
   repsIncrement: number;
+  showRestTimer: boolean;
   setThemePreference: (value: 'system' | 'light' | 'dark') => void;
   setColorPalette: (value: 'ocean' | 'violet' | 'green' | 'orange' | 'turquoise') => void;
   setWeightUnit: (value: 'kg' | 'lb') => void;
   setWeightIncrement: (value: number) => void;
   setRepsIncrement: (value: number) => void;
+  setShowRestTimer: (value: boolean) => void;
   createCategory: (name: string) => string | null;
   renameCategory: (categoryId: string, name: string) => void;
   deleteCategory: (categoryId: string) => void;
@@ -74,6 +76,7 @@ type FitnessState = {
   removeSet: (exerciseId: string, setId: string) => void;
   finishWorkout: () => boolean;
   discardWorkout: () => void;
+  deleteHistorySession: (sessionId: string) => void;
   addMetric: (weight: number, bodyFat: number | null, date: string) => void;
   updateMetric: (id: string, weight: number, bodyFat: number | null, date: string) => void;
   deleteMetric: (id: string) => void;
@@ -450,6 +453,11 @@ export function FitnessProvider({ children }: { children: ReactNode }) {
     setSelectedExerciseId(null);
   };
 
+  const deleteHistorySession = (sessionId: string) => {
+    if (editingSessionId === sessionId) return;
+    setHistory((current) => current.filter((session) => session.id !== sessionId));
+  };
+
   const addMetric = (weight: number, bodyFat: number | null, date: string) => {
     if (!isValidPastOrToday(date)) return;
     setMetrics((current) => [...current, { id: makeId('metric'), date, weight, bodyFat, source: 'user' as const }].sort((a, b) => a.date.localeCompare(b.date)));
@@ -480,16 +488,18 @@ export function FitnessProvider({ children }: { children: ReactNode }) {
     weightUnit: preferences.weightUnit,
     weightIncrement: preferences.weightIncrement,
     repsIncrement: preferences.repsIncrement,
+    showRestTimer: preferences.showRestTimer,
     setThemePreference: preferences.setTheme,
     setColorPalette: preferences.setColorPalette,
     setWeightUnit: preferences.setWeightUnit,
     setWeightIncrement: preferences.setWeightIncrement,
     setRepsIncrement: preferences.setRepsIncrement,
+    setShowRestTimer: preferences.setShowRestTimer,
     createCategory, renameCategory, deleteCategory, updateCategoryNotes, updateExerciseGoal, moveCategory, addExerciseToCategory,
     createExercise, renameExercise, deleteExercise, removeExerciseFromCategory,
     moveCategoryExercise, startWorkout, beginEditSession, updateWorkoutDate,
     selectExercise, addExerciseToWorkout, removeExerciseFromWorkout, moveWorkoutExercise,
-    addSet, duplicateSet, updateSet, removeSet, finishWorkout, discardWorkout, addMetric, updateMetric, deleteMetric,
+    addSet, duplicateSet, updateSet, removeSet, finishWorkout, discardWorkout, deleteHistorySession, addMetric, updateMetric, deleteMetric,
   };
 
   if (loadError) return <LoadingView error={loadError} />;

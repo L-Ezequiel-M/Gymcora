@@ -12,8 +12,9 @@ export default function HistoryScreen() {
   const colors = usePalette();
   const { width } = useWindowDimensions();
   const wide = Platform.OS === 'web' && width >= 760;
-  const { history, activeWorkout, beginEditSession, weightUnit } = useFitness();
+  const { history, activeWorkout, editingSessionId, beginEditSession, deleteHistorySession, weightUnit } = useFitness();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   return (
     <Page>
@@ -39,7 +40,7 @@ export default function HistoryScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
-                onPress={() => setExpandedId(expanded ? null : item.id)}
+                onPress={() => { setExpandedId(expanded ? null : item.id); setConfirmDeleteId(null); }}
                 style={[styles.historyRow, wide && styles.wideHistoryRow, { borderBottomColor: colors.line }]}>
                 <View style={styles.dateCell}>
                   <View style={[styles.mark, { backgroundColor: colors.blueSoft }]}><Text style={{ color: colors.blue, fontWeight: '700' }}>↗</Text></View>
@@ -68,7 +69,9 @@ export default function HistoryScreen() {
                       </Text>
                     </View>
                   ))}
-                  {activeWorkout ? (
+                  {editingSessionId === item.id ? (
+                    <Text style={[styles.detail, { color: colors.muted }]}>Guardá o cancelá la edición antes de eliminar este entrenamiento.</Text>
+                  ) : activeWorkout ? (
                     <Text style={[styles.detail, { color: colors.muted }]}>Terminá la sesión en curso antes de editar otro entrenamiento.</Text>
                   ) : (
                     <AppButton
@@ -76,6 +79,18 @@ export default function HistoryScreen() {
                       onPress={() => { beginEditSession(item.id); router.push('/entrenamiento' as never); }}>
                       Editar sesión
                     </AppButton>
+                  )}
+                  {editingSessionId === item.id ? null : confirmDeleteId === item.id ? (
+                    <View style={[styles.deleteConfirmation, { borderColor: colors.red, backgroundColor: colors.surface }]}>
+                      <Text style={{ color: colors.text, fontWeight: '700' }}>¿Eliminar “{item.categoryName}” del {formatDate(item.date)}?</Text>
+                      <Text style={[styles.detail, { color: colors.muted }]}>Se borrarán del historial este entrenamiento y sus series. Las rutinas, los demás entrenamientos y las medidas corporales se conservarán.</Text>
+                      <View style={styles.deleteActions}>
+                        <AppButton variant="secondary" onPress={() => setConfirmDeleteId(null)}>Cancelar</AppButton>
+                        <AppButton variant="danger" onPress={() => { deleteHistorySession(item.id); setConfirmDeleteId(null); setExpandedId(null); }}>Eliminar entrenamiento</AppButton>
+                      </View>
+                    </View>
+                  ) : (
+                    <AppButton variant="danger" onPress={() => setConfirmDeleteId(item.id)}>Eliminar entrenamiento</AppButton>
                   )}
                 </View>
               ) : null}
@@ -101,6 +116,8 @@ const styles = StyleSheet.create({
   detail: { fontSize: 12 },
   cell: { fontSize: 13 },
   details: { margin: 8, marginTop: 0, borderRadius: 13, padding: 12, gap: 9 },
+  deleteConfirmation: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 9 },
+  deleteActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   detailRow: { flexDirection: 'column', alignItems: 'stretch', gap: 5 },
   detailName: { fontSize: 13, fontWeight: '600' },
   detailSets: { width: '100%', fontSize: 12 },
